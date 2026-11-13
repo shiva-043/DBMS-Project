@@ -98,7 +98,7 @@ export async function GET(request: Request) {
           AND b.journey_date = ?
           AND (
             b.booking_status = 'CONFIRMED'
-            OR (b.booking_status = 'PENDING_PAYMENT' AND b.hold_expires_at > NOW())
+            OR (b.booking_status = 'PENDING_PAYMENT' AND b.pending_expires_at > NOW())
           )
       `;
 

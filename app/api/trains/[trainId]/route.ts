@@ -55,7 +55,7 @@ export async function GET(
           AND b.journey_date = ?
           AND (
             b.booking_status = 'CONFIRMED'
-            OR (b.booking_status = 'PENDING_PAYMENT' AND b.hold_expires_at > NOW())
+            OR (b.booking_status = 'PENDING_PAYMENT' AND b.pending_expires_at > NOW())
           )
       `;
       const countRows = (await query(bookedCountQuery, [train.train_id, date])) as any[];
