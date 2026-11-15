@@ -3,22 +3,39 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BookingStepper from '@/components/BookingStepper';
 import type { TrainSearchResult } from '@/types';
-import { Train, Clock, ArrowRight, ArrowLeft, AlertCircle, CheckCircle2, AlertTriangle, Sparkles, Filter } from 'lucide-react';
+import { ACTIVE_DB_ROUTES } from '@/lib/data/india-destinations';
+import {
+  Train,
+  Clock,
+  ArrowRight,
+  ArrowLeft,
+  AlertCircle,
+  CheckCircle2,
+  AlertTriangle,
+  Sparkles,
+  Filter,
+  ShieldCheck,
+  Calendar,
+  Users
+} from 'lucide-react';
 import { formatTime12h } from '@/lib/train-utils';
 
 function TrainsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const source = searchParams.get('source');
-  const destination = searchParams.get('destination');
+  // Support both 'source'/'destination' and 'from'/'to' query params
+  const source = searchParams.get('source') || searchParams.get('from');
+  const destination = searchParams.get('destination') || searchParams.get('to');
   const date = searchParams.get('date');
+  const passengers = Number(searchParams.get('passengers') || '1');
 
   const [trains, setTrains] = useState<TrainSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sortBy, setSortBy] = useState<'departure' | 'duration' | 'fare'>('departure');
+  const [activeTab, setActiveTab] = useState<'all' | 'fare' | 'fastest' | 'departure'>('all');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   useEffect(() => {
@@ -51,243 +68,339 @@ function TrainsContent() {
     processedTrains = processedTrains.filter((t) => t.is_available);
   }
 
-  if (sortBy === 'departure') {
+  if (activeTab === 'departure') {
     processedTrains.sort((a, b) => a.departure_time.localeCompare(b.departure_time));
-  } else if (sortBy === 'duration') {
+  } else if (activeTab === 'fastest') {
     processedTrains.sort((a, b) => a.duration_minutes - b.duration_minutes);
-  } else if (sortBy === 'fare') {
+  } else if (activeTab === 'fare') {
     processedTrains.sort((a, b) => a.fare - b.fare);
   }
 
   const sampleTrain = trains[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
-      {/* Route Header Banner */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-500 tracking-wider mb-1">
-            <Link href="/" className="hover:text-amber-600 flex items-center gap-1">
-              <ArrowLeft className="w-3.5 h-3.5" /> Modify Search
-            </Link>
-            <span>•</span>
-            <span>Journey Date: {date}</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
-            {sampleTrain ? (
-              <>
-                <span>{sampleTrain.source_station_name}</span>
-                <span className="text-slate-400">({sampleTrain.source_station_code})</span>
-                <ArrowRight className="w-5 h-5 text-amber-500" />
-                <span>{sampleTrain.destination_station_name}</span>
-                <span className="text-slate-400">({sampleTrain.destination_station_code})</span>
-              </>
-            ) : (
-              <span>Search Results</span>
-            )}
-          </h1>
-        </div>
+    <div className="flex-1 bg-[#F5F6F7] pb-20">
+      {/* 4-Step Progress Indicator (Step 1) */}
+      <BookingStepper currentStep={1} />
 
-        {/* Filter and Sort controls */}
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="flex items-center gap-1.5 cursor-pointer bg-slate-100 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-200 transition">
-            <input
-              type="checkbox"
-              checked={onlyAvailable}
-              onChange={(e) => setOnlyAvailable(e.target.checked)}
-              className="rounded text-amber-500 focus:ring-amber-400"
-            />
-            <span className="font-medium">Available Seats Only</span>
-          </label>
-
-          <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-            <Filter className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-slate-500 font-medium">Sort:</span>
-            <select
-              value={sortBy}
-              onChange={(e: any) => setSortBy(e.target.value)}
-              className="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer"
-            >
-              <option value="departure">Departure Time</option>
-              <option value="duration">Fastest Duration</option>
-              <option value="fare">Lowest Price</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Loading State */}
-      {loading && (
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 bg-white rounded-xl border border-slate-200 p-6 animate-pulse">
-              <div className="h-6 w-1/3 bg-slate-200 rounded mb-4" />
-              <div className="h-12 w-full bg-slate-100 rounded" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        {/* Route Header Banner */}
+        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 sm:p-7 rounded-3xl border border-gray-200/90 shadow-sm">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase text-gray-500 tracking-wider mb-2">
+              <Link href="/#search-panel" className="text-[#C8102E] hover:underline flex items-center gap-1 font-bold">
+                <ArrowLeft className="w-3.5 h-3.5" /> Modify Search
+              </Link>
+              <span>•</span>
+              <span className="flex items-center gap-1 text-gray-700">
+                <Calendar className="w-3.5 h-3.5 text-[#C8102E]" />
+                {date}
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1 text-gray-700">
+                <Users className="w-3.5 h-3.5 text-[#C8102E]" />
+                {passengers} {passengers === 1 ? 'Passenger' : 'Passengers'}
+              </span>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* Error state */}
-      {error && !loading && (
-        <div className="bg-rose-50 border border-rose-200 p-6 rounded-xl text-center space-y-3">
-          <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-          <h2 className="text-lg font-bold text-rose-900">{error}</h2>
-          <p className="text-xs text-rose-600">Please verify your search query or try different stations.</p>
-          <Link
-            href="/"
-            className="inline-block mt-2 px-4 py-2 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 transition"
-          >
-            Back to Search
-          </Link>
-        </div>
-      )}
-
-      {/* No Results */}
-      {!loading && !error && processedTrains.length === 0 && (
-        <div className="bg-white border border-slate-200 p-12 rounded-xl text-center space-y-4">
-          <Train className="w-12 h-12 text-slate-400 mx-auto" />
-          <h2 className="text-xl font-bold text-slate-800">No Direct Trains Found</h2>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
-            No scheduled trains were found connecting these stations on {date}. Try searching for major junctions like New Delhi (NDLS), Mumbai Central (MMCT), Howrah (HWH), or Bangalore (SBC).
-          </p>
-          <Link
-            href="/"
-            className="inline-block px-6 py-2.5 bg-rail-navy text-white text-sm font-semibold rounded-lg hover:bg-rail-navy/90 transition shadow"
-          >
-            Search Other Routes
-          </Link>
-        </div>
-      )}
-
-      {/* Results List */}
-      {!loading && !error && processedTrains.length > 0 && (
-        <div className="space-y-4">
-          <div className="text-xs font-semibold text-slate-500 px-1">
-            Showing {processedTrains.length} train(s) on {date}
+            
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-2">
+              {sampleTrain ? (
+                <>
+                  <span>{sampleTrain.source_station_name}</span>
+                  <span className="text-gray-400 font-mono text-lg font-bold">({sampleTrain.source_station_code})</span>
+                  <ArrowRight className="w-5 h-5 text-[#C8102E]" />
+                  <span>{sampleTrain.destination_station_name}</span>
+                  <span className="text-gray-400 font-mono text-lg font-bold">({sampleTrain.destination_station_code})</span>
+                </>
+              ) : (
+                <span>Train Search Results</span>
+              )}
+            </h1>
           </div>
 
-          {processedTrains.map((train) => (
-            <div
-              key={train.train_id}
-              className="bg-white rounded-xl border border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md transition p-5 sm:p-6"
+          {/* Availability filter */}
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 cursor-pointer bg-gray-50 border border-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+              <input
+                type="checkbox"
+                checked={onlyAvailable}
+                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                className="rounded text-[#C8102E] focus:ring-[#C8102E]"
+              />
+              <span>Available Seats Only</span>
+            </label>
+          </div>
+        </div>
+
+        {/* Trenitalia Functional Sort Tabs */}
+        {!loading && !error && trains.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-2">
+              Sort By:
+            </span>
+            <button
+              onClick={() => setActiveTab('all')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === 'all'
+                  ? 'bg-[#C8102E] text-white shadow'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+              }`}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                {/* Train Info */}
-                <div className="lg:col-span-4 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rail-blue text-white">
-                      #{train.train_number}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">{train.train_name}</h2>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Runs daily • Standard Sleeper / Chair Class
-                  </p>
-                </div>
+              All Direct Trains ({trains.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('fare')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === 'fare'
+                  ? 'bg-[#C8102E] text-white shadow'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              Lowest Fare
+            </button>
+            <button
+              onClick={() => setActiveTab('fastest')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === 'fastest'
+                  ? 'bg-[#C8102E] text-white shadow'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              Fastest Journey
+            </button>
+            <button
+              onClick={() => setActiveTab('departure')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === 'departure'
+                  ? 'bg-[#C8102E] text-white shadow'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              Earliest Departure
+            </button>
+          </div>
+        )}
 
-                {/* Timeline / Route info */}
-                <div className="lg:col-span-5 flex items-center justify-between gap-3 bg-slate-50/70 p-3 rounded-lg border border-slate-100">
-                  <div className="text-left">
-                    <span className="text-base font-extrabold text-slate-900 block">
-                      {formatTime12h(train.departure_time)}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-600 block">
-                      {train.source_station_code}
-                    </span>
-                    <span className="text-[11px] text-slate-400 truncate max-w-[100px] block">
-                      {train.source_station_name}
-                    </span>
-                  </div>
+        {/* Loading State Skeletons */}
+        {loading && (
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-44 bg-white rounded-3xl border border-gray-200 p-6 animate-pulse">
+                <div className="h-6 w-1/4 bg-gray-200 rounded mb-4" />
+                <div className="h-16 w-full bg-gray-100 rounded" />
+              </div>
+            ))}
+          </div>
+        )}
 
-                  {/* Duration line */}
-                  <div className="flex-1 px-2 flex flex-col items-center">
-                    <span className="text-[11px] font-medium text-slate-500 flex items-center gap-1 mb-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      {train.formatted_duration}
-                    </span>
-                    <div className="w-full relative flex items-center justify-center">
-                      <div className="w-full h-0.5 bg-slate-300" />
-                      <div className="absolute w-2 h-2 rounded-full bg-slate-400" />
-                    </div>
-                    {train.is_next_day && (
-                      <span className="mt-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                        +1 Day Arrival
+        {/* Error state */}
+        {error && !loading && (
+          <div className="bg-white border border-rose-200 p-10 rounded-3xl text-center space-y-3 shadow-sm">
+            <AlertCircle className="w-10 h-10 text-[#C8102E] mx-auto" />
+            <h2 className="text-xl font-bold text-gray-900">{error}</h2>
+            <p className="text-xs text-gray-500 max-w-md mx-auto">
+              Please verify your departure and arrival stations or choose an active corridor.
+            </p>
+            <Link
+              href="/#search-panel"
+              className="inline-block mt-3 px-6 py-2.5 bg-[#C8102E] text-white rounded-xl text-xs font-bold hover:bg-[#A50F27] transition"
+            >
+              Return to Search
+            </Link>
+          </div>
+        )}
+
+        {/* No Results Fallback */}
+        {!loading && !error && processedTrains.length === 0 && (
+          <div className="bg-white border border-gray-200 p-12 rounded-3xl text-center space-y-6 shadow-sm">
+            <Train className="w-14 h-14 text-gray-300 mx-auto" />
+            <div>
+              <h2 className="text-2xl font-black text-gray-900">No Direct Trains Scheduled for This Route</h2>
+              <p className="text-xs text-gray-500 max-w-lg mx-auto mt-2 leading-relaxed">
+                The RailReserve simulation database currently operates scheduled daily direct services on these premier corridors:
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2 text-left">
+              {ACTIVE_DB_ROUTES.slice(0, 3).map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/trains?source=${r.fromStationId}&destination=${r.toStationId}&date=${date}&passengers=${passengers}`}
+                  className="p-4 bg-gray-50 hover:bg-rose-50 border border-gray-200 rounded-2xl transition group"
+                >
+                  <span className="text-[10px] font-bold text-[#C8102E] uppercase block mb-1">
+                    Train #{r.trainNumber}
+                  </span>
+                  <div className="text-sm font-bold text-gray-900 group-hover:text-[#C8102E]">
+                    {r.fromCode} ➔ {r.toCode}
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1">{r.trainName}</div>
+                </Link>
+              ))}
+            </div>
+
+            <Link
+              href="/#search-panel"
+              className="inline-block px-6 py-3 bg-[#C8102E] text-white rounded-xl text-xs font-bold hover:bg-[#A50F27] transition shadow"
+            >
+              Change Stations
+            </Link>
+          </div>
+        )}
+
+        {/* Train Cards List */}
+        {!loading && !error && processedTrains.length > 0 && (
+          <div className="space-y-5">
+            {processedTrains.map((train) => {
+              const hasEnoughSeats = train.available_seats >= passengers;
+              const isLowAvailability = train.available_seats > 0 && train.available_seats < 15;
+
+              return (
+                <div
+                  key={train.train_id}
+                  className="bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-lg transition-all duration-200 p-6 sm:p-7 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6"
+                >
+                  {/* Train Identity */}
+                  <div className="lg:w-1/4">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-50 text-[#C8102E] border border-rose-200">
+                        #{train.train_number}
                       </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-gray-100 text-gray-700">
+                        EXPRESS
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-black text-gray-900 leading-tight">
+                      {train.train_name}
+                    </h3>
+                    <div className="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
+                      <Train className="w-3.5 h-3.5 text-gray-400" />
+                      Direct Rail Corridor
+                    </div>
+                  </div>
+
+                  {/* Horizontal Timeline (Trenitalia Signature Pattern) */}
+                  <div className="lg:w-2/5 flex items-center justify-between gap-4 px-2 sm:px-6 py-3 bg-gray-50/70 rounded-2xl border border-gray-100">
+                    {/* Departure */}
+                    <div className="text-left">
+                      <div className="text-2xl font-black text-gray-900 leading-none">
+                        {formatTime12h(train.departure_time)}
+                      </div>
+                      <div className="text-xs font-bold text-gray-700 mt-1">
+                        {train.source_station_code}
+                      </div>
+                      <div className="text-[11px] text-gray-400 truncate max-w-[100px]">
+                        {train.source_station_name}
+                      </div>
+                    </div>
+
+                    {/* Timeline Line with Duration */}
+                    <div className="flex-1 flex flex-col items-center px-2">
+                      <span className="text-[11px] font-bold text-gray-500 flex items-center gap-1 mb-1">
+                        <Clock className="w-3 h-3 text-[#C8102E]" />
+                        {train.formatted_duration}
+                      </span>
+                      <div className="w-full flex items-center">
+                        <div className="w-2 h-2 rounded-full bg-[#C8102E]" />
+                        <div className="flex-1 h-0.5 bg-gray-300 relative">
+                          <Train className="w-3.5 h-3.5 text-[#C8102E] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-50 px-0.5" />
+                        </div>
+                        <div className="w-2 h-2 rounded-full bg-gray-900" />
+                      </div>
+                      <span className="text-[10px] font-semibold text-emerald-600 mt-1">
+                        Non-Stop / Direct
+                      </span>
+                    </div>
+
+                    {/* Arrival */}
+                    <div className="text-right">
+                      <div className="text-2xl font-black text-gray-900 leading-none flex items-center justify-end gap-1">
+                        {formatTime12h(train.arrival_time)}
+                        {train.is_next_day && (
+                          <span className="text-[10px] font-bold text-[#C8102E] align-top">
+                            +1d
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-bold text-gray-700 mt-1">
+                        {train.destination_station_code}
+                      </div>
+                      <div className="text-[11px] text-gray-400 truncate max-w-[100px]">
+                        {train.destination_station_name}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Seat Availability & Price CTA */}
+                  <div className="lg:w-1/3 flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between lg:justify-center gap-3 border-t sm:border-t-0 pt-4 sm:pt-0">
+                    <div className="text-left lg:text-right">
+                      <div className="text-2xl font-black text-gray-900">
+                        ₹{train.fare}
+                        <span className="text-xs font-normal text-gray-500"> / pax</span>
+                      </div>
+                      
+                      {/* Availability status badge */}
+                      <div className="mt-1">
+                        {train.available_seats === 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            Sold Out
+                          </span>
+                        ) : isLowAvailability ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                            <AlertTriangle className="w-3.5 h-3.5" />
+                            Only {train.available_seats} seats left
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Available ({train.available_seats} seats)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Book Button */}
+                    {hasEnoughSeats ? (
+                      <Link
+                        href={`/booking/${train.train_id}?date=${date}&passengers=${passengers}`}
+                        className="w-full sm:w-auto px-7 py-3 bg-[#C8102E] hover:bg-[#A50F27] text-white text-xs font-bold rounded-xl shadow-md transition-all duration-200 flex items-center justify-center gap-2 active:scale-98"
+                      >
+                        SELECT JOURNEY
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    ) : (
+                      <button
+                        disabled
+                        className="w-full sm:w-auto px-6 py-3 bg-gray-200 text-gray-400 text-xs font-bold rounded-xl cursor-not-allowed"
+                      >
+                        {train.available_seats === 0 ? 'SOLD OUT' : 'NOT ENOUGH SEATS'}
+                      </button>
                     )}
                   </div>
-
-                  <div className="text-right">
-                    <span className="text-base font-extrabold text-slate-900 block">
-                      {formatTime12h(train.arrival_time)}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-600 block">
-                      {train.destination_station_code}
-                    </span>
-                    <span className="text-[11px] text-slate-400 truncate max-w-[100px] block">
-                      {train.destination_station_name}
-                    </span>
-                  </div>
                 </div>
-
-                {/* Pricing & Booking action */}
-                <div className="lg:col-span-3 flex lg:flex-col items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                  <div className="text-left lg:text-right">
-                    <div className="text-lg font-extrabold text-slate-900">
-                      ₹{train.fare.toLocaleString('en-IN')}
-                    </div>
-                    <div className="text-[10px] text-slate-500">per passenger</div>
-
-                    {/* Live Availability Badge */}
-                    <div className="mt-1.5">
-                      {train.available_seats > 10 ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" />
-                          AVAILABLE ({train.available_seats})
-                        </span>
-                      ) : train.available_seats > 0 ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                          <AlertTriangle className="w-3 h-3" />
-                          FILLING FAST ({train.available_seats})
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                          <AlertCircle className="w-3 h-3" />
-                          SOLD OUT
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {train.is_available ? (
-                    <Link
-                      href={`/booking/${train.train_id}?date=${date}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-rail-navy hover:bg-rail-navy/90 text-white font-bold text-xs rounded-lg shadow transition active:scale-95"
-                    >
-                      Book Ticket
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  ) : (
-                    <button
-                      disabled
-                      className="px-5 py-2.5 bg-slate-200 text-slate-400 font-bold text-xs rounded-lg cursor-not-allowed"
-                    >
-                      No Seats
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function TrainsPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-slate-500 font-medium">Loading search results...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex-1 max-w-7xl mx-auto px-4 py-12 w-full animate-pulse">
+          <div className="h-10 w-1/3 bg-gray-200 rounded mb-6" />
+          <div className="space-y-4">
+            <div className="h-40 bg-white rounded-2xl border border-gray-200" />
+            <div className="h-40 bg-white rounded-2xl border border-gray-200" />
+          </div>
+        </div>
+      }
+    >
       <TrainsContent />
     </Suspense>
   );

@@ -102,8 +102,8 @@ export default function AdminTrainsPage() {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          train_number: formData.train_number,
-          train_name: formData.train_name,
+          train_number: formData.train_number.trim(),
+          train_name: formData.train_name.trim(),
           source_station_id: parseInt(formData.source_station_id, 10),
           destination_station_id: parseInt(formData.destination_station_id, 10),
           departure_time: formData.departure_time,
@@ -115,30 +115,31 @@ export default function AdminTrainsPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        setFormError(data.error || 'Operation failed');
+        setFormError(data.error || 'Failed to save train');
       } else {
         setIsModalOpen(false);
         fetchData();
       }
     } catch (err: any) {
-      setFormError('Network error');
+      setFormError('Network error while saving train');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (trainId: number) => {
-    if (!confirm('Are you sure you want to delete this train?')) return;
+    if (!confirm('Are you sure you want to remove this train? Existing bookings might prevent deletion.')) return;
+
     try {
       const res = await fetch(`/api/admin/trains/${trainId}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Failed to delete train');
+        alert(data.error || 'Cannot delete train');
       } else {
         fetchData();
       }
-    } catch (err) {
-      alert('Network error while deleting train');
+    } catch (err: any) {
+      alert('Network error deleting train');
     }
   };
 
@@ -146,12 +147,12 @@ export default function AdminTrainsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Scheduled Train Fleet</h2>
-          <p className="text-xs text-slate-500">Manage train routes, schedules, capacity, and base fares</p>
+          <h2 className="text-xl font-black text-gray-900">Scheduled Express Trains</h2>
+          <p className="text-xs text-gray-500">Manage Indian Railway fleet, timetable schedules, capacity, and fares</p>
         </div>
         <button
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-rail-dark font-bold text-xs rounded-lg shadow transition"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#C8102E] hover:bg-[#A50F27] text-white font-bold text-xs rounded-xl shadow transition"
         >
           <Plus className="w-4 h-4" />
           Add New Train
@@ -159,12 +160,12 @@ export default function AdminTrainsPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-slate-500 text-sm">Loading trains...</div>
+        <div className="py-12 text-center text-gray-500 text-sm">Loading trains...</div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-3xl border border-gray-200/90 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-semibold border-b border-slate-200">
+              <thead className="bg-gray-50 text-gray-700 uppercase text-[10px] font-bold border-b border-gray-200">
                 <tr>
                   <th className="py-3 px-4">Train No. & Name</th>
                   <th className="py-3 px-4">Origin Station</th>
@@ -175,47 +176,47 @@ export default function AdminTrainsPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-gray-100 font-medium">
                 {trains.map((t) => (
-                  <tr key={t.train_id} className="hover:bg-slate-50/70">
+                  <tr key={t.train_id} className="hover:bg-gray-50/70">
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-900">{t.train_name}</div>
-                      <div className="text-[11px] font-mono text-rail-blue font-bold">
+                      <div className="font-bold text-gray-900">{t.train_name}</div>
+                      <div className="text-[11px] font-mono text-[#C8102E] font-bold">
                         #{t.train_number}
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-800">{t.source_station_name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="font-semibold text-gray-800">{t.source_station_name}</div>
+                      <div className="text-[10px] text-gray-400 font-mono">
                         ({t.source_station_code})
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-800">
+                      <div className="font-semibold text-gray-800">
                         {t.destination_station_name}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-[10px] text-gray-400 font-mono">
                         ({t.destination_station_code})
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono">
                       {formatTime12h(t.departure_time)} → {formatTime12h(t.arrival_time)}
                     </td>
-                    <td className="py-3.5 px-4 font-semibold text-slate-700">
+                    <td className="py-3.5 px-4 font-semibold text-gray-700">
                       {t.total_seats} seats
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900">₹{t.fare}</td>
+                    <td className="py-3.5 px-4 font-bold text-gray-900">₹{t.fare}</td>
                     <td className="py-3.5 px-4 text-right space-x-2">
                       <button
                         onClick={() => openEditModal(t)}
-                        className="text-slate-500 hover:text-rail-navy p-1 transition"
+                        className="text-gray-500 hover:text-[#C8102E] p-1 transition"
                         title="Edit train"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(t.train_id)}
-                        className="text-slate-400 hover:text-rose-600 p-1 transition"
+                        className="text-gray-400 hover:text-rose-600 p-1 transition"
                         title="Delete train"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -231,22 +232,22 @@ export default function AdminTrainsPage() {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-slate-900">
-                {editingTrain ? 'Edit Train' : 'Add New Scheduled Train'}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl border border-gray-200">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <h3 className="text-base font-black text-gray-900">
+                {editingTrain ? 'Edit Scheduled Train' : 'Add New Scheduled Train'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-gray-400 hover:text-gray-600"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0" />
                 <span>{formError}</span>
               </div>
@@ -255,36 +256,36 @@ export default function AdminTrainsPage() {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Train Number</label>
+                  <label className="block text-gray-500 font-bold mb-1">Train Number (5 digits)</label>
                   <input
                     type="text"
                     required
+                    placeholder="e.g. 12953"
                     value={formData.train_number}
                     onChange={(e) => setFormData({ ...formData, train_number: e.target.value })}
-                    placeholder="e.g. 12951"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Train Name</label>
+                  <label className="block text-gray-500 font-bold mb-1">Train Name</label>
                   <input
                     type="text"
                     required
+                    placeholder="e.g. August Kranti Rajdhani"
                     value={formData.train_name}
                     onChange={(e) => setFormData({ ...formData, train_name: e.target.value })}
-                    placeholder="e.g. Mumbai Rajdhani"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Origin Station</label>
+                  <label className="block text-gray-500 font-bold mb-1">Source Station</label>
                   <select
                     value={formData.source_station_id}
                     onChange={(e) => setFormData({ ...formData, source_station_id: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   >
                     {stations.map((s) => (
                       <option key={s.station_id} value={s.station_id}>
@@ -294,11 +295,11 @@ export default function AdminTrainsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Destination Station</label>
+                  <label className="block text-gray-500 font-bold mb-1">Destination Station</label>
                   <select
                     value={formData.destination_station_id}
                     onChange={(e) => setFormData({ ...formData, destination_station_id: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   >
                     {stations.map((s) => (
                       <option key={s.station_id} value={s.station_id}>
@@ -311,41 +312,41 @@ export default function AdminTrainsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Departure Time</label>
+                  <label className="block text-gray-500 font-bold mb-1">Departure Time (HH:MM)</label>
                   <input
                     type="time"
                     required
                     value={formData.departure_time}
                     onChange={(e) => setFormData({ ...formData, departure_time: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Arrival Time</label>
+                  <label className="block text-gray-500 font-bold mb-1">Arrival Time (HH:MM)</label>
                   <input
                     type="time"
                     required
                     value={formData.arrival_time}
                     onChange={(e) => setFormData({ ...formData, arrival_time: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Total Seats Capacity</label>
+                  <label className="block text-gray-500 font-bold mb-1">Total Capacity (Seats)</label>
                   <input
                     type="number"
                     min="1"
                     required
                     value={formData.total_seats}
                     onChange={(e) => setFormData({ ...formData, total_seats: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Fare (₹ INR)</label>
+                  <label className="block text-gray-500 font-bold mb-1">Fare (₹ INR)</label>
                   <input
                     type="number"
                     min="0"
@@ -353,25 +354,25 @@ export default function AdminTrainsPage() {
                     required
                     value={formData.fare}
                     onChange={(e) => setFormData({ ...formData, fare: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#C8102E]"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="pt-3 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 transition"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-gray-700 font-semibold hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-rail-dark font-bold rounded-lg shadow transition disabled:opacity-50"
+                  className="px-5 py-2 bg-[#C8102E] hover:bg-[#A50F27] text-white font-bold rounded-xl shadow transition disabled:opacity-50"
                 >
-                  {submitting ? 'Saving...' : editingTrain ? 'Update Train' : 'Create Train'}
+                  {submitting ? 'Saving...' : 'Save Train'}
                 </button>
               </div>
             </form>

@@ -1,24 +1,39 @@
-# RAILRESERVE — COMPLETE FRONTEND REDESIGN SPECIFICATION
-## Design Direction: Trenitalia-Inspired Premium Railway Booking Experience
+# RAILRESERVE 2.0 — FULL TRENITALIA-INSPIRED EXPERIENCE REDESIGN
 
-You are working on an existing full-stack railway reservation application called **RailReserve**.
+## OBJECTIVE
 
-Your task is to transform its existing frontend into a modern, polished, production-quality railway booking platform inspired by the design, usability, navigation and booking experience of the official Trenitalia website and mobile application.
+Transform the existing RailReserve application into a complete, visually rich, interactive Indian railway booking and travel discovery platform inspired by the official Trenitalia website and mobile app.
 
-This is a FRONTEND REDESIGN task, NOT a backend rebuild.
+IMPORTANT: This is NOT a simple colour palette change, CSS refresh or homepage redesign.
 
-The final result should feel like an actual railway company's digital booking platform rather than a typical college project.
+I want a substantial transformation of the entire frontend, including:
+- New high-quality photography.
+- An interactive India railway destination map.
+- Destination discovery and city exploration.
+- Multiple navigation tabs and functional sections.
+- Advanced journey search interface.
+- Rich train discovery cards.
+- Travel offers and services sections.
+- Ticket management interface.
+- Personalised user dashboard.
+- Modern booking and checkout experience.
+
+The website should feel like an actual national railway operator's digital platform.
+
+Use Trenitalia as the main UX and visual reference:
+https://www.trenitalia.com/en.html
+
+Study its homepage, navigation, search interface, destination sections, offers, services, ticket management and mobile experience.
+
+Do not merely imitate the red colour scheme. Reproduce the depth, structure, variety and interaction patterns of its experience.
 
 ---
 
-# 1. NON-NEGOTIABLE RULES — PRESERVE THE EXISTING SYSTEM
+# 1. PRESERVE EXISTING BACKEND AND DATABASE
 
-Before making any changes, inspect the existing project structure, frontend pages, components, APIs, authentication flow and database integration.
+The existing RailReserve backend is the foundation.
 
-The following must remain unchanged:
-
-### Database
-Preserve all seven existing tables:
+Keep all seven database tables:
 - users
 - stations
 - trains
@@ -27,978 +42,696 @@ Preserve all seven existing tables:
 - payments
 - payment_webhook_events
 
-Do not:
-- Modify the database schema.
-- Rename database tables or columns.
-- Remove existing relationships or constraints.
-- Introduce unnecessary database tables.
-- Change existing booking/payment status enums.
-- Change the existing seat availability calculation.
+Do not modify their schema, relationships, constraints or enums.
 
-### Backend
-Preserve all existing API endpoints and their contracts.
-
-In particular:
-- Authentication using HTTP-only JWT cookies.
-- Station retrieval and train searching.
-- Transactional seat reservation using SELECT FOR UPDATE.
-- Ten-minute temporary seat holds.
-- Passenger registration during booking.
-- Razorpay order creation.
-- Server-side payment signature verification.
-- Idempotent Razorpay webhook processing.
-- Booking confirmation and PNR generation.
-- Booking cancellation and seat release.
-- Admin management and analytics.
-
-### Existing frontend routes
-
-Preserve the functionality of all these routes:
-
-Public:
-- /
-- /trains
-- /pnr-status
-- /login
-- /register
-
-Booking:
-- /booking/[trainId]
-- /payment/[bookingId]
-- /booking/confirmation/[bookingId]
-- /bookings
-
-Admin:
-- /admin
-- /admin/trains
-- /admin/stations
-- /admin/bookings
-
-You may reorganize the frontend components and styling, but existing route functionality must continue working.
-
-**Golden rule: Improve how everything looks and feels without breaking how anything works.**
-
----
-
-# 2. DESIGN DIRECTION — TRENITALIA-INSPIRED
-
-Use the official Trenitalia website as the primary visual and UX inspiration.
-
-Do not directly copy its proprietary assets, logos or trademarks. Create a RailReserve identity using a similar premium railway-industry design language.
-
-### Overall visual identity
-
-Create a clean, modern, premium railway experience.
-
-Design characteristics:
-- White and light-grey backgrounds.
-- Strong railway-red primary accents.
-- Dark charcoal typography.
-- Large, clear headings.
-- Generous whitespace.
-- Rounded but restrained cards.
-- Subtle shadows and borders.
-- Professional icons.
-- Smooth transitions.
-- Strong visual hierarchy.
-- Minimal unnecessary decoration.
-
-### Color palette
-
-Use a consistent design system:
-
-Primary red: #C8102E
-Dark red: #A50F27
-Primary text: #202124
-Secondary text: #656B73
-Page background: #F5F6F7
-Card background: #FFFFFF
-Border: #E5E7EB
-Success: #16834A
-Warning: #D99519
-Error: #D93036
-
-Use red for primary CTAs, selected navigation, active states and important highlights.
-
-Avoid the existing navy-and-amber design as the dominant visual identity.
-
-### Typography
-
-Use a professional modern sans-serif font such as Inter.
-
-Establish a consistent typography hierarchy:
-- Large, bold page headings.
-- Medium-weight section headings.
-- Clear body text.
-- Small, subtle supporting information.
-- Highly readable journey times and prices.
-
-Use consistent spacing, typography and border-radius tokens throughout the application.
-
----
-
-# 3. GLOBAL NAVIGATION AND LAYOUT
-
-Completely redesign the Navbar and Footer.
-
-### Navbar
-
-Create a premium, responsive railway navigation bar.
-
-Desktop layout:
-
-Left:
-- RailReserve logo and wordmark.
-
-Center:
-- Book Tickets
-- PNR Status
-- My Bookings
-- Services
-
-Right:
-- Login / Register when logged out.
-- User profile dropdown when logged in.
-- Admin Dashboard for administrators.
-
-Requirements:
-- White background.
-- Subtle bottom border or shadow.
-- Sticky navigation.
-- Red active navigation indicator.
-- Professional Lucide icons.
-- Responsive mobile navigation drawer.
-- Proper authentication-aware links.
-
-Create a small secondary navigation or information strip if it improves the railway experience.
-
-### Footer
-
-Create a substantial but clean footer containing:
-- RailReserve branding.
-- Book tickets.
-- PNR enquiry.
-- My bookings.
-- Help and support.
-- Contact information (only if already configured).
-- Privacy policy.
-- Terms and conditions.
-- Railway simulation disclaimer.
-
-Do not invent real-world railway partnerships or official government affiliations.
-
----
-
-# 4. HOMEPAGE — MOST IMPORTANT REDESIGN
-
-The homepage must immediately communicate that this is a professional railway reservation platform.
-
-Use a layout inspired by Trenitalia's booking homepage.
-
-### Hero section
-
-Create a visually appealing hero section.
-
-Possible heading:
-
-"Your Journey Starts Here."
-
-Supporting text:
-
-"Discover routes, compare train services and reserve your journey with ease."
-
-Use a subtle railway or train-related visual on the right side or in the background.
-
-Keep the search interface as the primary focus.
-
-Do not let a decorative hero image dominate the actual booking functionality.
-
-### Main train search card
-
-Create a large, premium search card with:
-
-1. From station
-2. To station
-3. Swap stations button
-4. Journey date
-5. Passenger count (if supported by the existing booking flow)
-6. Search trains button
-
-Station selection must continue using the existing stations API.
-
-Preserve the existing accessible autocomplete functionality:
-- Search by station name.
-- Search by station code.
-- Search by city.
-- Keyboard navigation.
-- Arrow keys.
-- Enter selection.
-- Escape to close.
-- Outside-click handling.
-
-Date picker:
-- Disallow past dates.
-- Clearly indicate the selected date.
-- Use a clean calendar interface.
-
-Search button:
-- Prominent red CTA.
-- Loading state.
-- Prevent duplicate submissions.
-- Navigate to the existing /trains route with the correct query parameters.
-
-### Quick search options
-
-Add attractive popular-route shortcuts using actual available station records.
-
-Examples, only if present in the database:
-- New Delhi → Mumbai Central
-- Mumbai Central → New Delhi
-- Other available routes.
-
-### Additional homepage sections
-
-Add the following sections:
-
-**Why RailReserve?**
-- Easy reservations.
-- Secure payments.
-- Real-time seat availability.
-- Digital tickets.
-
-**How it works**
-1. Search your journey.
-2. Select your train.
-3. Enter passenger details.
-4. Complete secure payment.
-5. Receive your digital ticket.
-
-**PNR enquiry section**
-Allow users to quickly navigate to PNR status.
-
-**Travel information**
-Show useful information about the booking process, payment security and reservation policies.
-
-Make the homepage visually rich but not cluttered.
-
----
-
-# 5. TRAIN SEARCH RESULTS — PROFESSIONAL RAILWAY INTERFACE
-
-Redesign /trains into a premium train discovery and comparison interface.
-
-### Top section
-
-Display:
-- Source and destination.
-- Journey date.
-- Edit search button.
-- Number of available services, if returned by the API.
-
-Provide a compact journey summary.
-
-### Train result cards
-
-Each train should have a professional railway-style card.
-
-Display:
-
-LEFT:
-- Train number.
-- Train name.
-
-CENTER:
-- Departure time.
-- Source station.
-- Journey duration.
-- Arrival time.
-- Destination station.
-- Next-day arrival indicator when applicable.
-
-RIGHT:
-- Fare per passenger.
-- Available seats.
-- Availability indicator.
-- Select train button.
-
-Use a clear horizontal timeline connecting departure and arrival.
-
-Availability styling:
-- Green: Seats available.
-- Amber: Limited availability.
-- Red: Sold out.
-
-Use actual seat availability returned by the backend. Do not invent availability categories or counts.
-
-### Sorting and filtering
-
-Preserve existing functionality:
-- Departure time.
-- Journey duration.
-- Fare.
-- Available seats only.
-
-Improve the interface using:
-- Sort dropdown.
-- Filter controls.
-- Clear filters.
-- Result count.
-- Loading skeletons.
-- Empty-state illustration or message.
-
-On mobile, convert the horizontal train cards into vertically stacked cards.
-
-The user should be able to compare trains without opening every result individually.
-
----
-
-# 6. PASSENGER DETAILS AND BOOKING FLOW
-
-Redesign /booking/[trainId].
-
-Create a guided, multi-step booking experience.
-
-Display a progress indicator:
-
-01 — Select train
-02 — Passenger details
-03 — Payment
-04 — Confirmation
-
-The current train details should remain visible in a compact journey summary.
-
-### Passenger form
-
-Preserve the existing functionality:
-- Support 1–6 passengers.
-- Passenger name.
-- Age.
-- Gender.
-
-Improve the form using:
-- Clearly labelled fields.
-- Individual passenger cards.
-- Add passenger button.
-- Remove passenger button.
-- Inline validation.
-- Helpful error messages.
-
-Display the total passenger count and fare calculation.
-
-Do not add unsupported fields to the backend payload.
-
-### Booking summary
-
-Display:
-- Train name and number.
-- From and to stations.
-- Journey date.
-- Departure and arrival.
-- Passenger count.
-- Fare per passenger.
-- Total fare.
-
-### Booking CTA
-
-Use a prominent red button:
-
-"Continue to Payment"
-
-On submission:
-- Use the existing /api/bookings/hold API.
-- Preserve all backend validation.
-- Handle unavailable seats gracefully.
-- Redirect to the existing payment page after a successful hold.
-
-Do not simulate successful seat reservations.
-
----
-
-# 7. PAYMENT PAGE — TRUSTWORTHY CHECKOUT
-
-Redesign /payment/[bookingId].
-
-This should feel like a real railway ticket checkout.
-
-### Layout
-
-Use a two-column layout on desktop.
-
-LEFT:
-- Booking summary.
-- Passenger details.
-- Journey information.
-- Fare breakdown.
-
-RIGHT:
-- Payment amount.
-- Payment status.
-- Secure checkout information.
-- Pay Now button.
-
-### Countdown
-
-Display the existing ten-minute seat-hold countdown prominently.
-
-For example:
-
-"Complete your payment within 09:42"
-
-Requirements:
-- Use the actual pending_expires_at value.
-- Countdown must be accurate.
-- Disable payment when the hold expires.
-- Show an understandable expired-booking message.
-- Do not rely only on client-side timing for payment validity.
-
-### Razorpay integration
-
-This is especially important.
-
-Preserve the complete existing Razorpay integration:
-- Create order using the existing API.
-- Open the actual Razorpay checkout modal.
-- Verify the payment using the existing verification API.
-- Handle success and failure.
-- Handle cancellation of the payment modal.
-- Display meaningful error messages.
-- Prevent duplicate payment submissions.
-- Allow appropriate retries where the existing backend supports them.
-
-Never replace the actual payment process with a fake success button.
-
-The payment UI should communicate that payments are handled securely by Razorpay.
-
----
-
-# 8. BOOKING CONFIRMATION AND DIGITAL TICKET
-
-Redesign /booking/confirmation/[bookingId].
-
-This is one of the most important visual experiences.
-
-Create a beautiful railway e-ticket.
-
-### Confirmation header
-
-Display:
-- Green success indicator.
-- "Booking Confirmed!"
-- Short confirmation message.
-- PNR prominently displayed.
-
-### Digital ticket design
-
-Create a ticket-like layout with:
-
-RAILRESERVE branding.
-
-Journey information:
-- Train name.
-- Train number.
-- Departure station.
-- Destination station.
-- Journey date.
-- Departure time.
-- Arrival time.
-
-Passenger manifest:
-- Passenger names.
-- Ages.
-- Gender.
-
-Payment:
-- Total amount.
-- Payment status.
-- Payment reference where available.
-
-PNR:
-- Large, readable PNR number.
-- QR code verification badge, preserving the existing QR functionality.
-
-### Actions
-
-Provide:
-- Download / Print Ticket.
-- View My Bookings.
-- Back to Home.
-
-Preserve the existing print-optimized layout.
-
-The ticket should look professional when printed or exported to PDF.
-
-Never claim a booking is confirmed until the backend confirms it.
-
----
-
-# 9. MY BOOKINGS — PERSONAL TRAVEL DASHBOARD
-
-Redesign /bookings.
-
-Create a personal railway travel dashboard.
-
-### Header
-
-"Your Journeys"
-
-Supporting text:
-"Manage your reservations and keep track of your travel plans."
-
-### Booking categories
-
-Use attractive filter tabs:
-- All Bookings
-- Upcoming
-- Confirmed
-- Cancelled
-
-### Booking cards
-
-Each booking card should contain:
-- PNR.
-- Train name and number.
-- Source and destination.
-- Journey date.
-- Departure time.
-- Passenger count.
-- Total fare.
-- Booking status.
-
-Status indicators:
-- Confirmed.
-- Pending payment.
-- Payment failed.
-- Cancelled.
-
-### Actions
-
-Depending on the actual booking state:
-- View Ticket.
-- View Details.
-- Cancel Booking.
-- Continue Payment, only when supported by the existing payment flow.
-
-### Cancellation
-
-Preserve the existing cancellation API.
-
-Use a confirmation modal with:
-- Booking details.
-- Cancellation warning.
-- Confirm cancellation.
-- Go back.
-
-Clearly communicate the result and seat-release status.
-
-Do not introduce a fake refund system. Only display refund information if supported by the existing backend.
-
----
-
-# 10. PNR STATUS ENQUIRY
-
-Redesign /pnr-status.
-
-Create a clean, standalone PNR lookup page.
-
-Large heading:
-
-"Check Your Booking Status"
-
-Description:
-"Enter your 10-digit PNR number to view your reservation details."
-
-Provide:
-- 10-digit PNR input.
-- Input validation.
-- Search button.
-- Loading indicator.
-- Invalid PNR state.
-
-After a successful lookup, display:
-- PNR.
-- Train information.
-- Journey date.
-- Departure and arrival.
-- Booking status.
-- Masked passenger information.
-
-Continue using the existing /api/pnr/[pnr] API.
-
-Do not expose private passenger information.
-
----
-
-# 11. LOGIN AND REGISTRATION
-
-Redesign both authentication pages.
-
-Use a modern split-screen or centered-card layout.
-
-### Login
-
-Include:
-- Email.
-- Password.
-- Show/hide password.
-- Login button.
-- Register link.
-- Validation.
-- Loading states.
-- Authentication errors.
-
-### Registration
-
-Include the fields already supported by the backend:
-- Full name.
-- Email.
-- Phone, if supported.
-- Password.
-
-Include:
-- Password visibility.
-- Form validation.
-- Password strength feedback (client-side only).
-- Login link.
-
-Preserve the existing authentication API and redirect behavior.
-
-Keep the HTTP-only JWT authentication flow intact.
-
-Never expose or store passwords in frontend local storage.
-
-Remove demo credentials from prominent production-style interfaces. If the existing demo functionality is needed for development, keep it clearly marked as development-only.
-
----
-
-# 12. ADMIN DASHBOARD REDESIGN
-
-The admin dashboard should look like a professional railway operations management portal.
-
-Keep it visually consistent with the main RailReserve brand, but distinguish administrative navigation.
-
-### Admin navigation
-
-Include:
-- Overview.
-- Train Management.
-- Station Management.
-- Bookings.
-- Back to Passenger Website.
-- Logout.
-
-### Admin overview
-
-Create KPI cards for:
-- Total Captured Revenue.
-- Confirmed Bookings.
-- Pending Bookings.
-- Cancelled Bookings.
-- Active Trains.
-
-Use the existing admin metrics API.
-
-Add useful charts if the existing API provides sufficient data.
-
-Never invent analytics or generate fake metrics.
-
-### Train management
-
-Preserve all existing CRUD functionality.
-
-Improve:
-- Train listing table.
-- Search.
-- Add train modal.
-- Edit train modal.
-- Delete confirmation.
-- Station selection.
-- Fare and seat-capacity inputs.
-
-### Station management
-
-Improve:
-- Station listing.
-- Add station form.
-- Station code display.
-- City information.
-- Validation.
-
-### Booking inspector
-
-Create a professional reservation management table.
-
-Include:
-- PNR search.
-- User search.
-- Date filters.
-- Booking status.
-- Payment status.
-- Train information.
-
-Use the existing admin APIs.
-
-Ensure admin-only authorization remains enforced by the existing backend and frontend route guards.
-
----
-
-# 13. REUSABLE COMPONENT ARCHITECTURE
-
-Build a consistent reusable component system.
-
-Suggested components:
-
-Global:
-- Navbar
-- Footer
-- PageContainer
-- SectionHeading
-- Button
-- Modal
-- LoadingSpinner
-- SkeletonLoader
-- StatusBadge
-- EmptyState
-- ErrorState
-
-Booking:
-- TrainSearchCard
-- StationSelect
-- JourneyDatePicker
-- JourneySummary
-- TrainResultCard
-- JourneyTimeline
-- PassengerCard
-- BookingSummary
-- PaymentCountdown
-- DigitalTicket
-- PNRDisplay
-
-Admin:
-- AdminSidebar
-- AdminHeader
-- MetricCard
-- DataTable
-- TrainForm
-- StationForm
-
-Avoid duplicating styling and logic across pages.
-
-Use reusable components wherever practical.
-
-Do not over-engineer the architecture.
-
----
-
-# 14. INTERACTION AND ANIMATION
-
-The website must feel responsive and polished.
-
-Implement subtle interactions:
-- Button hover states.
-- Card hover effects.
-- Smooth dropdown transitions.
-- Modal animations.
-- Navigation transitions.
-- Search loading animations.
-- Skeleton loading states.
-- Toast notifications.
-- Form validation feedback.
-- Smooth scrolling where appropriate.
-
-Use restrained animations.
-
-Avoid excessive bouncing, spinning, parallax or distracting effects.
-
-Respect prefers-reduced-motion.
-
-All buttons and controls must have working functionality.
-
-Do not create decorative buttons that do nothing.
-
----
-
-# 15. RESPONSIVE DESIGN
-
-The entire application must work properly on:
-
-- Desktop: 1440px and above.
-- Laptop: 1024px–1439px.
-- Tablet: 768px–1023px.
-- Mobile: 320px–767px.
-
-Mobile requirements:
-- Responsive navigation drawer.
-- Vertically stacked train results.
-- Mobile-friendly forms.
-- Touch-friendly controls.
-- Properly sized buttons.
-- No horizontal page overflow.
-- Readable digital tickets.
-- Responsive admin tables.
-- Payment summary that works on smaller screens.
-
-Do not simply shrink the desktop layout.
-
-Design mobile layouts intentionally.
-
----
-
-# 16. TECHNICAL REQUIREMENTS
-
-Preserve the current technology stack:
-
+Preserve:
 - Next.js 14.2 App Router.
 - React 18.
 - TypeScript.
 - Tailwind CSS.
-- Lucide React.
-
-Technical guidelines:
-- Use the existing dependencies where possible.
-- Do not unnecessarily install another UI framework.
-- Use proper TypeScript types.
-- Avoid unnecessary any types.
-- Reuse existing AuthContext and useAuth().
-- Preserve existing API request patterns.
-- Use appropriate client/server component boundaries.
-- Avoid unnecessary client-side rendering.
-- Prevent hydration errors.
-- Handle API loading, error and empty states.
-- Maintain accessible labels and keyboard navigation.
-- Use semantic HTML.
-- Optimize image sizes and loading.
-- Keep components maintainable.
-
-If adding a dependency is genuinely necessary, explain why before introducing it.
-
-Do not replace the existing backend API calls with mock data.
-
----
-
-# 17. IMPLEMENTATION STRATEGY — WORK IN PHASES
-
-Do not attempt a careless one-shot redesign.
-
-First inspect the current application.
-
-Then follow these phases:
-
-### Phase 1 — Audit and design foundation
-
-- Inspect all existing pages and components.
-- Identify existing styling and reusable components.
-- Identify functionality that must be preserved.
-- Establish the new design tokens.
-- Redesign globals.css and Tailwind configuration carefully.
-- Create the shared layout and navigation.
-
-### Phase 2 — Public website
-
-Redesign:
-- Homepage.
-- Train search results.
-- PNR status.
-- Login.
-- Registration.
-
-Test all existing navigation and API interactions.
-
-### Phase 3 — Booking experience
-
-Redesign:
-- Passenger details.
-- Booking summary.
-- Payment checkout.
-- Countdown.
-- Booking confirmation.
-- Digital ticket.
-
-Pay particular attention to preserving actual seat holds and Razorpay payment functionality.
-
-### Phase 4 — User dashboard
-
-Redesign:
-- My Bookings.
-- Booking details.
-- Cancellation confirmation.
-
-### Phase 5 — Admin portal
-
-Redesign:
-- Admin overview.
-- Train management.
-- Station management.
-- Booking inspector.
-
-### Phase 6 — Final testing and polish
-
-Test:
-- Authentication.
-- Logout.
-- Station autocomplete.
-- Station swapping.
-- Train search.
-- Sorting and filtering.
-- Passenger validation.
-- Seat reservation.
-- Hold expiration.
-- Razorpay checkout.
+- MySQL.
+- Existing authentication.
+- Existing API endpoints.
+- Existing Razorpay integration.
+- Seat availability calculation.
+- Transactional seat locking.
+- Ten-minute pending booking expiry.
 - Payment verification.
-- Failed payment handling.
-- Booking confirmation.
-- PNR lookup.
-- Cancellation.
-- Admin authorization.
-- CRUD operations.
-- Mobile responsiveness.
-- Print ticket.
+- Webhook idempotency.
+- PNR generation.
+- Booking cancellation.
+- Admin operations.
 
-Fix all broken links, TypeScript errors, console errors and layout issues.
+You can create frontend-only configuration files and reusable components.
 
----
+You may populate existing station records through the existing admin interface or a separately approved seed script, but do not change the schema.
 
-# 18. ACCEPTANCE CRITERIA
-
-The redesign is complete only when:
-
-1. The application has a consistent Trenitalia-inspired visual identity.
-2. All existing database tables and relationships remain unchanged.
-3. All existing API contracts remain unchanged.
-4. Authentication continues working.
-5. Train search uses actual database records.
-6. Seat availability comes from the existing backend.
-7. Seat holds continue using the existing transactional logic.
-8. Razorpay checkout continues working.
-9. Payment verification remains server-side.
-10. Booking confirmation uses actual backend results.
-11. PNR enquiry works.
-12. Booking cancellation works.
-13. Admin features continue working.
-14. Every major page is responsive.
-15. No major functionality is replaced by mock implementations.
+Never show fake booking success, fake availability or fake payment results.
 
 ---
 
-# FINAL DESIGN EXPECTATION
+# 2. COMPLETE VISUAL IDENTITY
 
-The finished RailReserve platform should resemble a premium railway operator's digital platform.
+Build a premium railway website inspired by Trenitalia.
 
-The homepage should immediately impress.
+### Visual language
 
-The train search experience should be clean and informative.
+Use:
+- White backgrounds.
+- Premium railway red.
+- Dark charcoal typography.
+- Large photography.
+- Spacious layouts.
+- Modern rounded cards.
+- Subtle shadows.
+- Professional icons.
+- Attractive destination banners.
+- Clean navigation.
+- Smooth interactions.
 
-The booking process should be intuitive and trustworthy.
+Suggested palette:
+- Primary red: #C8102E
+- Dark red: #A50F27
+- Charcoal: #202124
+- Background: #F5F6F7
+- White: #FFFFFF
+- Success: #16834A
 
-The payment experience should feel secure.
+Use Inter or another suitable modern sans-serif font.
 
-The digital ticket should look like an actual railway e-ticket.
+### Photography is mandatory
 
-The admin dashboard should feel like a genuine operations portal.
+I specifically want actual visual content.
 
-Prioritize quality, consistency, usability and functional correctness over simply adding more visual elements.
+Do not fill the website with empty gradient backgrounds, coloured rectangles or emoji-based illustrations.
 
-**Do not sacrifice backend stability for frontend aesthetics.**
+Use high-quality photographs of Indian railway destinations and travel.
 
-Start by auditing the existing project and presenting a concise implementation plan. Then execute the redesign phase by phase, testing the existing functionality as you go.
+Suggested locations:
+- Mumbai skyline and Marine Drive.
+- New Delhi and India Gate.
+- Jaipur and Hawa Mahal.
+- Agra and Taj Mahal.
+- Varanasi ghats.
+- Kolkata Howrah Bridge.
+- Bengaluru city.
+- Hyderabad Charminar.
+- Chennai Marina Beach.
+- Kochi waterfront.
+- Goa beaches.
+- Udaipur lakes.
+- Shimla mountains.
+- Darjeeling toy train.
 
-Do not stop after producing a plan: implement the changes.
+Use legally usable imagery from Unsplash, Pexels or other appropriately licensed sources.
+
+Download and optimize important assets locally where practical. Ensure the Next.js image configuration supports the selected sources.
+
+Use actual images in destination cards, hero banners, promotional sections and travel discovery.
+
+Every image should be relevant to its destination.
+
+Do not use random images or repeat the same image everywhere.
+
+---
+
+# 3. COMPLETE NAVIGATION SYSTEM
+
+Build a navigation system inspired by Trenitalia's multi-section website.
+
+### Main navigation
+
+Create these main navigation sections:
+
+1. BOOK
+2. DESTINATIONS
+3. OFFERS
+4. SERVICES
+5. MANAGE BOOKING
+
+On the right:
+- Login / Register.
+- User profile.
+- Language selector placeholder (English).
+- Responsive mobile menu.
+
+Use proper dropdown menus or mega menus for sections with multiple options.
+
+Each navigation item must lead to a real page or functional section.
+
+### BOOK
+
+Include:
+- Search trains.
+- Popular routes.
+- Journey planner.
+- My favourite routes (only for logged-in users if implemented with existing capabilities or local persistence).
+
+### DESTINATIONS
+
+Include:
+- Explore India.
+- Popular cities.
+- Popular railway routes.
+- Destination map.
+- Travel inspiration.
+
+### OFFERS
+
+Include:
+- Special travel offers.
+- Popular routes.
+- Group travel information.
+- Seasonal promotions.
+
+Important: If actual promotional pricing is not supported, present informational promotional cards, not fake discounts.
+
+### SERVICES
+
+Include:
+- PNR status.
+- Booking assistance.
+- Payment information.
+- Travel information.
+- Railway FAQs.
+- Contact/support information.
+
+### MANAGE BOOKING
+
+Include:
+- Find booking using PNR.
+- My bookings.
+- View digital ticket.
+- Cancel booking.
+- Payment status.
+
+Preserve authentication and access restrictions.
+
+---
+
+# 4. HOMEPAGE — FULL RECONSTRUCTION
+
+The homepage must be much richer than the existing implementation.
+
+Structure it as follows.
+
+## Section A: Large photographic hero
+
+Use a beautiful, wide photograph of a modern Indian passenger train travelling through an attractive Indian landscape.
+
+Overlay a heading:
+
+"India is closer than you think."
+
+Supporting text:
+
+"Discover destinations, explore routes and book your next railway journey."
+
+Use a clean search interface integrated into or immediately below the hero.
+
+The hero should resemble the premium travel presentation on Trenitalia.
+
+## Section B: Advanced railway search panel
+
+This should be the most prominent interactive element.
+
+Create a tabbed search interface:
+
+- One-way journey.
+- Manage booking.
+- PNR enquiry.
+
+One-way search should contain:
+- From station.
+- To station.
+- Swap stations.
+- Departure date.
+- Passenger count (within the existing booking limit).
+- Search trains.
+
+Use the existing station autocomplete API.
+
+Include:
+- Calendar dropdown.
+- Recent searches.
+- Popular stations.
+- Location icon.
+- Clear selection.
+- Validation.
+- Loading state.
+
+Do not implement a nonfunctional return journey option because the existing booking database only supports one journey date per booking. Round-trip functionality would require a separately approved backend extension.
+
+## Section C: Travel by train categories
+
+Create attractive railway service tabs inspired by Trenitalia's Frecce, Intercity and Regional categories.
+
+For the Indian context, use categories such as:
+- Express.
+- Superfast.
+- Passenger.
+
+However, only activate these as actual filters if the existing train data can reliably identify those categories.
+
+Do not classify trains using arbitrary name guesses.
+
+If the database lacks service-category information, display these as educational discovery categories or use functional alternatives such as:
+- All trains.
+- Lowest fare.
+- Fastest journey.
+- Morning departures.
+- Evening departures.
+
+Each tab must perform a real action.
+
+## Section D: Explore India — INTERACTIVE MAP
+
+This is a major requirement.
+
+Build a visually attractive interactive map of India.
+
+It should show:
+- India outline and state boundaries where practical.
+- Important railway destination cities.
+- Station markers.
+- Selected cities.
+- Connecting route lines.
+- Hover information.
+- Clickable city markers.
+
+Use a suitable map implementation:
+- SVG with India GeoJSON, or
+- React Leaflet with an appropriate India map layer.
+
+Choose a lightweight implementation that works well in Next.js.
+
+### Featured cities
+
+Initially feature these Indian cities:
+
+| City | Suggested railway destination |
+|---|---|
+| New Delhi | New Delhi |
+| Mumbai | Mumbai Central |
+| Jaipur | Jaipur |
+| Agra | Agra Cantt |
+| Varanasi | Varanasi |
+| Kolkata | Howrah |
+| Bengaluru | KSR Bengaluru |
+| Hyderabad | Hyderabad Deccan |
+| Chennai | Chennai Central |
+| Ahmedabad | Ahmedabad Junction |
+| Kochi | Ernakulam Junction |
+| Goa | Madgaon |
+| Lucknow | Lucknow NR |
+| Amritsar | Amritsar Junction |
+| Bhopal | Bhopal Junction |
+
+Use these as a curated initial destination list, but resolve actual station records from the database.
+
+For every featured destination:
+- Show a map marker at its geographic coordinates.
+- Display city name.
+- Display an attractive photograph.
+- Display a short destination description.
+- Allow the user to explore that destination.
+- Provide a Book Journey button.
+
+### Map interactions
+
+When the user clicks a city:
+1. Highlight its marker.
+2. Open a destination information panel.
+3. Display its image and description.
+4. Provide an option to select it as the departure or destination station.
+5. Allow the user to start a train search.
+
+If the user selects two cities, draw a connecting line on the map.
+
+Only show the route as an available railway journey if a matching train route exists in the database.
+
+IMPORTANT:
+The existing database has no latitude/longitude columns. Do not add them.
+
+Maintain a separate frontend configuration file such as:
+
+lib/data/india-destinations.ts
+
+This should map existing station codes to geographic coordinates and curated destination metadata.
+
+Never invent train schedules or railway connectivity.
+
+Make the map responsive and usable on mobile.
+
+## Section E: Discover India's destinations
+
+Create a large photography-based destination discovery section.
+
+Layout:
+- Large featured destination card.
+- Several smaller destination cards.
+- Horizontal scrolling carousel or responsive grid.
+
+Example content:
+- Discover Mumbai.
+- Experience Jaipur.
+- Explore Varanasi.
+- Visit the Taj Mahal in Agra.
+- Discover the beauty of Goa.
+- Explore the mountains of Shimla.
+
+Each card should include:
+- Destination photograph.
+- City name.
+- Short description.
+- Explore button.
+- Book a journey button.
+
+Clicking Explore should open a destination details page or section.
+
+Clicking Book should populate the existing search form using the mapped station.
+
+Do not show routes as bookable unless supported by the database.
+
+## Section F: Popular railway routes
+
+Show visually attractive route cards.
+
+Examples:
+- New Delhi ↔ Mumbai Central.
+- Mumbai Central ↔ Ahmedabad.
+- New Delhi ↔ Jaipur.
+- Chennai Central ↔ Bengaluru.
+- Hyderabad ↔ Bengaluru.
+- Howrah ↔ Varanasi.
+
+These are discovery suggestions, not claims of existing train services.
+
+Before allowing booking, check whether the relevant direction exists in the train database.
+
+If no train exists, explain that no service is currently available.
+
+## Section G: Offers and travel inspiration
+
+Create a Trenitalia-inspired promotional section.
+
+Use photographic promotional cards.
+
+Examples:
+- Weekend travel.
+- Family journeys.
+- Explore India's heritage cities.
+- Discover coastal destinations.
+- Group travel.
+
+Do not invent discount amounts, coupons, fare offers or eligibility conditions.
+
+Where backend functionality does not exist, make these informational travel inspiration cards.
+
+## Section H: Why RailReserve?
+
+Include:
+- Easy railway booking.
+- Secure Razorpay payments.
+- Real-time availability from the database.
+- Digital tickets.
+- Booking management.
+
+## Section I: Footer
+
+Create a comprehensive railway-style footer with navigation, assistance and system information.
+
+---
+
+# 5. DESTINATION DETAILS PAGES
+
+Create a reusable destination detail page.
+
+Example:
+- /destinations
+- /destinations/mumbai
+- /destinations/jaipur
+- /destinations/agra
+
+Each page should contain:
+
+1. Large photographic hero.
+2. City introduction.
+3. Important attractions.
+4. Travel information.
+5. Relevant railway station.
+6. Popular journey suggestions.
+7. Book a journey button.
+
+Use local configuration data, not a new database table.
+
+Use accurate city information and genuine photographs.
+
+The booking button must integrate with the existing search functionality.
+
+---
+
+# 6. TRAIN SEARCH AND RESULTS
+
+Rebuild the results page to resemble a professional railway booking platform.
+
+Include:
+- Journey summary.
+- Editable search fields.
+- Date display.
+- Train result cards.
+- Departure and arrival timeline.
+- Fare.
+- Available seats.
+- Sorting.
+- Filtering.
+- Loading skeletons.
+- Empty states.
+
+Add functional tabs:
+- All trains.
+- Lowest fare.
+- Earliest departure.
+- Fastest journey.
+
+Use existing API data.
+
+If the current backend only provides direct routes, clearly indicate direct journeys and do not pretend connecting journeys exist.
+
+---
+
+# 7. BOOKING EXPERIENCE
+
+Preserve and redesign the existing booking process:
+
+Passenger information → Seat hold → Payment → Confirmation.
+
+Improve:
+- Multi-step progress indicator.
+- Passenger forms.
+- Journey summary.
+- Fare breakdown.
+- Validation.
+- Responsive layout.
+
+Preserve the actual ten-minute seat reservation hold.
+
+---
+
+# 8. PAYMENT EXPERIENCE
+
+Create a premium payment checkout.
+
+Include:
+- Booking details.
+- Passenger summary.
+- Fare breakdown.
+- Countdown.
+- Razorpay payment button.
+- Payment status.
+- Failure handling.
+
+Preserve the existing Razorpay integration completely.
+
+Never replace real payment operations with mock actions.
+
+---
+
+# 9. MANAGE YOUR JOURNEY
+
+Create a dedicated Manage Booking experience inspired by Trenitalia's ticket-management interface.
+
+Include tabs:
+
+- Find a booking.
+- My bookings.
+- PNR status.
+
+Find a booking:
+- PNR input.
+- Lookup button.
+- Existing PNR API.
+
+My bookings:
+- Upcoming.
+- Completed, only when reliably derivable from journey date.
+- Cancelled.
+- All bookings.
+
+Booking details:
+- Journey information.
+- Passengers.
+- Payment status.
+- Digital ticket.
+- Cancellation where supported.
+
+Do not expose private passenger information in public lookup.
+
+---
+
+# 10. ADDITIONAL INTERACTIVE FEATURES
+
+Implement these where they can be supported without changing the database.
+
+### A. Recent searches
+
+Store a small number of recent searches in localStorage.
+
+Allow users to repeat a previous search.
+
+Do not store passwords, payment credentials or sensitive passenger information.
+
+### B. Favourite destinations
+
+Allow users to save destinations locally.
+
+Display them in a favourites section.
+
+### C. Search from the map
+
+Allow map markers to populate the journey search fields.
+
+### D. Destination carousel
+
+Add responsive horizontal scrolling with smooth transitions.
+
+### E. Global search navigation
+
+Provide a convenient way to return to the booking search from any major section.
+
+### F. Toast notifications
+
+Show meaningful success and error messages for actions.
+
+### G. Skeleton loading
+
+Provide polished loading placeholders rather than blank pages.
+
+### H. Responsive mobile navigation
+
+Include a mobile navigation drawer or bottom navigation where appropriate.
+
+---
+
+# 11. FEATURE HONESTY — IMPORTANT ARCHITECTURAL BOUNDARIES
+
+The current database represents a relatively simple direct-route reservation system.
+
+Do not falsely represent unsupported railway features as operational.
+
+The following require additional backend functionality and must not be faked:
+
+- Live train location tracking.
+- Intermediate station stops.
+- Connecting journey booking.
+- Coach and berth selection.
+- Seat-specific allocation.
+- Round-trip bookings.
+- Actual promotional fare engines.
+- Refund processing beyond existing payment capabilities.
+- Loyalty points.
+- Real-time railway disruption notifications.
+
+You may create attractive frontend informational sections for these services, but clearly distinguish informational demonstrations from working features.
+
+If a feature is particularly valuable, document what backend changes would be required and leave the existing database untouched until explicitly approved.
+
+---
+
+# 12. ASSET AND MAP REQUIREMENTS
+
+Create a proper asset directory.
+
+Suggested structure:
+
+public/
+  images/
+    hero/
+    trains/
+    destinations/
+    offers/
+    icons/
+
+Use:
+- Real Indian train photographs.
+- Destination photography.
+- Railway-related illustrations where appropriate.
+- India map data.
+- Optimized responsive images.
+
+Avoid:
+- Generic gradient-only backgrounds.
+- Emoji as primary imagery.
+- Broken image URLs.
+- Unlicensed photographs.
+- Repeated images.
+- Placeholder images in the final UI.
+
+The India map should use actual geographic outlines and sensible coordinates, not a hand-drawn random polygon.
+
+---
+
+# 13. IMPLEMENTATION ORDER
+
+Do not attempt to modify everything simultaneously.
+
+First inspect the existing project.
+
+Then work in this order:
+
+PHASE 1 — Design system, global layout and navigation.
+
+PHASE 2 — Homepage reconstruction with actual photography and interactive search.
+
+PHASE 3 — India map, featured cities and destination discovery.
+
+PHASE 4 — Destination pages and popular routes.
+
+PHASE 5 — Train search and results.
+
+PHASE 6 — Passenger booking, Razorpay checkout and digital ticket.
+
+PHASE 7 — Manage booking, PNR and user dashboard.
+
+PHASE 8 — Offers, services and additional interactive sections.
+
+PHASE 9 — Admin portal visual redesign.
+
+PHASE 10 — Full functionality, mobile responsiveness and regression testing.
+
+At the beginning, inspect the entire codebase and provide a concise implementation plan.
+
+Then actually implement the project phase by phase.
+
+Do not stop after presenting the plan.
+
+After each phase:
+- Run the application.
+- Check TypeScript.
+- Check existing API integrations.
+- Test navigation.
+- Fix layout issues.
+
+---
+
+# 14. FINAL QUALITY EXPECTATION
+
+The result should feel like a complete Indian railway digital platform, not a student project with a red theme.
+
+The homepage must contain real photography, a sophisticated booking interface and an interactive map of India.
+
+The destination experience must make users want to explore Indian cities.
+
+The navigation should provide multiple genuinely useful sections.
+
+The booking journey must remain reliable.
+
+The entire application should be visually cohesive across desktop and mobile.
+
+Aim for the same breadth, information architecture and polish as Trenitalia, adapted to RailReserve and Indian railway travel.
+
+Do not compromise functionality for appearance.
+
+Do not change the database or existing backend contracts.
+
+**Build the complete experience, not merely a new skin.**

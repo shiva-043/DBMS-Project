@@ -17,6 +17,9 @@ import {
   Printer,
   Ban,
   Search,
+  Calendar,
+  CreditCard,
+  QrCode
 } from 'lucide-react';
 
 export default function MyBookingsPage() {
@@ -71,7 +74,7 @@ export default function MyBookingsPage() {
       if (!res.ok) {
         alert(data.error || 'Cancellation failed');
       } else {
-        setCancelSuccessMsg('Booking cancelled successfully and seats have been released.');
+        setCancelSuccessMsg('Booking cancelled successfully. Capacity has been returned to general inventory.');
         setCancelModalBooking(null);
         fetchBookings(filter);
       }
@@ -84,284 +87,279 @@ export default function MyBookingsPage() {
 
   if (authLoading || (loading && bookings.length === 0)) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16 text-center text-slate-500 font-medium">
-        Loading your booking history...
+      <div className="flex-1 bg-[#F5F6F7] pb-24">
+        <div className="max-w-5xl mx-auto px-4 py-24 text-center">
+          <div className="w-12 h-12 border-4 border-[#C8102E] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm font-semibold text-gray-600">Retrieving your railway reservations...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
-      {/* Page Title */}
-      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <Ticket className="w-6 h-6 text-amber-500" />
-            My Bookings & Tickets
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Review confirmed reservations, download tickets, or manage cancellations.
-          </p>
-        </div>
+    <div className="flex-1 bg-[#F5F6F7] pb-24">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+        {/* Page Header */}
+        <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#C8102E]" />
+              <span className="text-[11px] font-bold text-[#C8102E] uppercase tracking-wider">
+                PASSENGER DASHBOARD
+              </span>
+            </div>
+            <h1 className="text-3xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
+              <Ticket className="w-7 h-7 text-[#C8102E]" />
+              My Bookings & Digital Tickets
+            </h1>
+            <p className="text-xs text-gray-500 mt-1">
+              Manage your confirmed journeys, retrieve electronic reservation slips, or cancel seats.
+            </p>
+          </div>
 
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-rail-dark text-xs font-bold rounded-lg shadow transition"
-        >
-          <Search className="w-3.5 h-3.5 text-rail-dark" />
-          Book New Ticket
-        </Link>
-      </div>
-
-      {/* Cancellation Success Feedback */}
-      {cancelSuccessMsg && (
-        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center justify-between">
-          <span>{cancelSuccessMsg}</span>
-          <button
-            onClick={() => setCancelSuccessMsg('')}
-            className="text-emerald-900 font-bold hover:underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Filter Tabs */}
-      <div className="flex border-b border-slate-200 mb-6 text-xs font-semibold space-x-6">
-        <button
-          onClick={() => setFilter('all')}
-          className={`pb-3 transition relative ${
-            filter === 'all'
-              ? 'text-rail-navy border-b-2 border-rail-navy font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          All Bookings
-        </button>
-        <button
-          onClick={() => setFilter('upcoming')}
-          className={`pb-3 transition relative ${
-            filter === 'upcoming'
-              ? 'text-rail-navy border-b-2 border-rail-navy font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Upcoming Journeys
-        </button>
-        <button
-          onClick={() => setFilter('confirmed')}
-          className={`pb-3 transition relative ${
-            filter === 'confirmed'
-              ? 'text-rail-navy border-b-2 border-rail-navy font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Confirmed
-        </button>
-        <button
-          onClick={() => setFilter('cancelled')}
-          className={`pb-3 transition relative ${
-            filter === 'cancelled'
-              ? 'text-rail-navy border-b-2 border-rail-navy font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Cancelled
-        </button>
-      </div>
-
-      {/* Bookings List */}
-      {bookings.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center space-y-3">
-          <Ticket className="w-10 h-10 text-slate-400 mx-auto" />
-          <h2 className="text-base font-bold text-slate-800">No Bookings Found</h2>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            You don&apos;t have any reservations matching this filter.
-          </p>
           <Link
-            href="/"
-            className="inline-block mt-2 px-4 py-2 bg-rail-navy text-white text-xs font-semibold rounded-lg hover:bg-rail-navy/90 transition shadow"
+            href="/#search-panel"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C8102E] hover:bg-[#A50F27] text-white text-xs font-bold rounded-xl shadow transition"
           >
-            Search Trains
+            <Search className="w-4 h-4" />
+            Book New Journey
           </Link>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {bookings.map((b) => (
-            <div
-              key={b.booking_id}
-              className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow transition"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                  <div className="text-left">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
-                      PNR NUMBER
-                    </span>
-                    <span className="font-mono text-base font-black text-slate-900 tracking-wider">
-                      {b.pnr}
-                    </span>
-                  </div>
-                  <div className="h-6 w-px bg-slate-200" />
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
-                      BOOKED ON
-                    </span>
-                    <span className="text-xs font-semibold text-slate-700">
-                      {new Date(b.booking_date).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Status Badge */}
-                <div>
-                  {b.booking_status === 'CONFIRMED' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> CONFIRMED
-                    </span>
-                  )}
-                  {b.booking_status === 'CANCELLED' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                      <XCircle className="w-3.5 h-3.5" /> CANCELLED
-                    </span>
-                  )}
-                  {b.booking_status === 'PENDING_PAYMENT' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                      <Clock className="w-3.5 h-3.5" /> PENDING PAYMENT
-                    </span>
-                  )}
-                  {b.booking_status === 'PAYMENT_FAILED' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      <AlertCircle className="w-3.5 h-3.5" /> PAYMENT FAILED / EXPIRED
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Train and Stations info */}
-              <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                <div className="md:col-span-5 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rail-blue text-white">
-                      #{b.train_number}
-                    </span>
-                    <h2 className="text-sm font-bold text-slate-900">{b.train_name}</h2>
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    Journey Date:{' '}
-                    <span className="font-semibold text-slate-800">{b.journey_date}</span> •{' '}
-                    {b.passenger_count} Passenger(s)
-                  </div>
-                </div>
-
-                <div className="md:col-span-4 flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs">
-                  <div>
-                    <span className="font-bold text-slate-900 block">{formatTime12h(b.departure_time || '')}</span>
-                    <span className="font-mono text-slate-600 text-[11px] font-semibold">{b.source_station_code}</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-[10px] text-slate-400">{b.formatted_duration}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                  </div>
-                  <div className="text-right">
-                    <span className="font-bold text-slate-900 block">{formatTime12h(b.arrival_time || '')}</span>
-                    <span className="font-mono text-slate-600 text-[11px] font-semibold">{b.destination_station_code}</span>
-                  </div>
-                </div>
-
-                <div className="md:col-span-3 text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase font-semibold">Total Fare</span>
-                  <span className="text-base font-black text-slate-900">₹{b.total_amount}</span>
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3 text-xs">
-                {b.booking_status === 'CONFIRMED' && (
-                  <>
-                    <button
-                      onClick={() => setCancelModalBooking(b)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition font-semibold"
-                    >
-                      <Ban className="w-3.5 h-3.5" />
-                      Cancel Booking
-                    </button>
-                    <Link
-                      href={`/booking/confirmation/${b.booking_id}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-rail-navy hover:bg-rail-navy/90 text-white rounded-lg transition font-semibold shadow-sm"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      View / Print Ticket
-                    </Link>
-                  </>
-                )}
-
-                {b.booking_status === 'PENDING_PAYMENT' && (
-                  <Link
-                    href={`/payment/${b.booking_id}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-rail-dark font-bold rounded-lg transition shadow-sm"
-                  >
-                    Resume Payment
-                  </Link>
-                )}
-              </div>
+        {/* Cancellation Success Feedback */}
+        {cancelSuccessMsg && (
+          <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 flex items-center justify-between shadow-sm">
+            <div className="flex items-center gap-2 font-semibold">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              {cancelSuccessMsg}
             </div>
+            <button
+              onClick={() => setCancelSuccessMsg('')}
+              className="text-emerald-900 font-bold hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Trenitalia Filter Tabs */}
+        <div className="flex border-b border-gray-200 mb-8 text-xs font-bold space-x-2 sm:space-x-4 overflow-x-auto">
+          {[
+            { key: 'all', label: 'All Bookings' },
+            { key: 'upcoming', label: 'Upcoming Journeys' },
+            { key: 'confirmed', label: 'Confirmed' },
+            { key: 'cancelled', label: 'Cancelled' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setFilter(tab.key as any)}
+              className={`pb-3 px-3 transition relative whitespace-nowrap ${
+                filter === tab.key
+                  ? 'text-[#C8102E] border-b-2 border-[#C8102E]'
+                  : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              {tab.label}
+            </button>
           ))}
         </div>
-      )}
 
-      {/* Cancellation Confirmation Modal */}
-      {cancelModalBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
-                <Ban className="w-5 h-5 text-rose-600" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Cancel Reservation?</h3>
-                <p className="text-xs text-slate-500">PNR: {cancelModalBooking.pnr}</p>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Are you sure you want to cancel this ticket for{' '}
-              <span className="font-semibold text-slate-900">{cancelModalBooking.train_name}</span>?
-              Your confirmed seats will be released immediately and returned to the public booking pool.
+        {/* Empty State */}
+        {!loading && bookings.length === 0 && (
+          <div className="bg-white rounded-3xl border border-gray-200 p-12 text-center space-y-4 shadow-sm">
+            <Train className="w-12 h-12 text-gray-300 mx-auto" />
+            <h3 className="text-xl font-bold text-gray-900">No bookings found</h3>
+            <p className="text-xs text-gray-500 max-w-sm mx-auto">
+              You do not have any reservations under the &quot;{filter}&quot; filter. Explore destinations and book your next journey!
             </p>
+            <Link
+              href="/#search-panel"
+              className="inline-block mt-2 px-6 py-2.5 bg-[#C8102E] text-white rounded-xl text-xs font-bold hover:bg-[#A50F27] transition"
+            >
+              Search Trains Now
+            </Link>
+          </div>
+        )}
 
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
-              <div className="flex justify-between text-slate-600">
-                <span>Original Fare Paid:</span>
-                <span className="font-bold text-slate-900">₹{cancelModalBooking.total_amount}</span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Simulated Refund:</span>
-                <span className="font-bold text-emerald-600">₹{cancelModalBooking.total_amount}</span>
-              </div>
-            </div>
+        {/* Bookings List */}
+        <div className="space-y-6">
+          {bookings.map((booking) => {
+            const isConfirmed = booking.booking_status === 'CONFIRMED';
+            const isPending = booking.booking_status === 'PENDING_PAYMENT';
+            const isCancelled = booking.booking_status === 'CANCELLED';
 
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setCancelModalBooking(null)}
-                disabled={cancelling}
-                className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50 transition"
+            return (
+              <div
+                key={booking.booking_id}
+                className="bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-md transition overflow-hidden p-6 sm:p-7"
               >
-                Keep Booking
-              </button>
-              <button
-                type="button"
-                onClick={handleCancelBooking}
-                disabled={cancelling}
-                className="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-lg hover:bg-rose-700 transition disabled:opacity-50"
-              >
-                {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
-              </button>
+                {/* Header Row */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-100 gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-base font-black text-gray-900 bg-gray-100 px-3 py-1 rounded-xl border border-gray-200">
+                      PNR: {booking.pnr}
+                    </span>
+                    <span className="text-xs font-bold text-gray-400">
+                      Booked on {new Date(booking.booking_date).toLocaleDateString()}
+                    </span>
+                  </div>
+
+                  <div>
+                    {isConfirmed && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        CONFIRMED
+                      </span>
+                    )}
+                    {isPending && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        <Clock className="w-3.5 h-3.5" />
+                        PENDING PAYMENT
+                      </span>
+                    )}
+                    {isCancelled && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                        <XCircle className="w-3.5 h-3.5" />
+                        CANCELLED
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Body Row */}
+                <div className="py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  {/* Train Identity */}
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 text-[#C8102E] border border-rose-200">
+                        #{booking.train_number}
+                      </span>
+                      <h3 className="text-base font-black text-gray-900">
+                        {booking.train_name}
+                      </h3>
+                    </div>
+                    <div className="text-xs text-gray-500 flex items-center gap-2 mt-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#C8102E]" />
+                      Journey Date: <strong className="text-gray-800">{booking.journey_date}</strong>
+                    </div>
+                  </div>
+
+                  {/* Route Timeline */}
+                  <div className="flex items-center gap-4 bg-gray-50 px-4 py-3 rounded-2xl border border-gray-100 text-xs">
+                    <div className="text-left">
+                      <div className="font-black text-sm text-gray-900">
+                        {booking.departure_time ? formatTime12h(booking.departure_time) : ''}
+                      </div>
+                      <div className="font-bold text-gray-700">{booking.source_station_name}</div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#C8102E] flex-shrink-0" />
+                    <div className="text-right">
+                      <div className="font-black text-sm text-gray-900">
+                        {booking.arrival_time ? formatTime12h(booking.arrival_time) : ''}
+                      </div>
+                      <div className="font-bold text-gray-700">{booking.destination_station_name}</div>
+                    </div>
+                  </div>
+
+                  {/* Fare & Passenger count */}
+                  <div className="text-left md:text-right">
+                    <div className="text-xl font-black text-gray-900">
+                      ₹{booking.total_amount}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {booking.passenger_count || 1} {(booking.passenger_count || 1) === 1 ? 'Passenger' : 'Passengers'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="text-gray-400 font-medium">
+                    ID: #{booking.booking_id}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {isConfirmed && (
+                      <>
+                        <Link
+                          href={`/booking/confirmation/${booking.booking_id}`}
+                          className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl transition flex items-center gap-1.5"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          View Digital Ticket
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setCancelModalBooking(booking)}
+                          className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl transition flex items-center gap-1.5"
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          Cancel Booking
+                        </button>
+                      </>
+                    )}
+
+                    {isPending && (
+                      <Link
+                        href={`/payment/${booking.booking_id}`}
+                        className="px-5 py-2 bg-[#C8102E] hover:bg-[#A50F27] text-white font-bold rounded-xl shadow transition flex items-center gap-1.5"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        Complete Payment
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Cancellation Confirmation Modal */}
+        {cancelModalBooking && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-200 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                <Ban className="w-6 h-6" />
+              </div>
+
+              <div>
+                <h3 className="text-xl font-black text-gray-900">
+                  Confirm Booking Cancellation?
+                </h3>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Are you sure you want to cancel reservation <strong className="text-gray-900 font-mono">#{cancelModalBooking.pnr}</strong>? Your held seats will be immediately released back to other travellers.
+                </p>
+              </div>
+
+              <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-xs space-y-1">
+                <div>Train: <strong>{cancelModalBooking.train_name}</strong></div>
+                <div>Journey Date: <strong>{cancelModalBooking.journey_date}</strong></div>
+                <div>Amount: <strong>₹{cancelModalBooking.total_amount}</strong></div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={cancelling}
+                  onClick={() => setCancelModalBooking(null)}
+                  className="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition"
+                >
+                  Keep Reservation
+                </button>
+                <button
+                  type="button"
+                  disabled={cancelling}
+                  onClick={handleCancelBooking}
+                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow"
+                >
+                  {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
