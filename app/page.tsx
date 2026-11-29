@@ -132,16 +132,12 @@ export default function HomePage() {
   };
 
   // Station selected from IndiaMap
-  const handleMapStationSelect = (station: Station, type: 'source' | 'destination') => {
+  const handleMapStationSelect = (station: Station | null, type: 'source' | 'destination') => {
     if (type === 'source') {
       setSourceStation(station);
+      setDestStation(null);
     } else {
       setDestStation(station);
-    }
-    // Scroll smoothly to search panel
-    const searchElement = document.getElementById('search-panel');
-    if (searchElement) {
-      searchElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 
@@ -622,7 +618,9 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {ACTIVE_DB_ROUTES.map((route) => (
+          {ACTIVE_DB_ROUTES.filter(
+            (route) => route.trainNumber !== '22435' && route.trainNumber !== '12785'
+          ).map((route) => (
             <div
               key={route.id}
               className="bg-white rounded-2xl overflow-hidden border border-gray-200/90 shadow-sm hover:shadow-lg transition flex flex-col"

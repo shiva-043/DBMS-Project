@@ -211,7 +211,13 @@ INSERT INTO `stations` (`station_id`, `station_name`, `station_code`, `city`) VA
 (2, 'Mumbai Central', 'MMCT', 'Mumbai'),
 (3, 'Howrah Junction', 'HWH', 'Kolkata'),
 (4, 'Chennai Central', 'MAS', 'Chennai'),
-(5, 'KSR Bengaluru City', 'SBC', 'Bengaluru')
+(5, 'KSR Bengaluru City', 'SBC', 'Bengaluru'),
+(6, 'Jaipur Junction', 'JP', 'Jaipur'),
+(7, 'Agra Cantt', 'AGC', 'Agra'),
+(8, 'Varanasi Junction', 'VNS', 'Varanasi'),
+(9, 'Ahmedabad Junction', 'ADI', 'Ahmedabad'),
+(10, 'Hyderabad Deccan', 'HYB', 'Hyderabad'),
+(11, 'Madgaon Junction', 'MAO', 'Goa')
 ON DUPLICATE KEY UPDATE
     `station_name` = VALUES(`station_name`),
     `city` = VALUES(`city`);
@@ -228,7 +234,17 @@ INSERT INTO `trains` (
 (2, '12951', 'New Delhi Rajdhani Express', 1, 2, '16:55:00', '08:30:00', 60, 1850.00),
 (3, '12841', 'Coromandel Express', 3, 4, '15:20:00', '17:00:00', 72, 820.00),
 (4, '12842', 'Chennai Mail', 4, 3, '19:00:00', '23:45:00', 72, 820.00),
-(5, '12658', 'Bengaluru Express', 4, 5, '23:20:00', '04:15:00', 80, 450.00)
+(5, '12658', 'Bengaluru Express', 4, 5, '23:20:00', '04:15:00', 80, 450.00),
+(6, '12015', 'Ajmer Shatabdi Express', 1, 6, '06:10:00', '10:40:00', 75, 680.00),
+(7, '12016', 'New Delhi Shatabdi Express', 6, 1, '17:50:00', '22:20:00', 75, 680.00),
+(8, '22436', 'Vande Bharat Express', 1, 8, '06:00:00', '14:00:00', 80, 1750.00),
+(9, '22435', 'New Delhi Vande Bharat Express', 8, 1, '15:00:00', '23:00:00', 80, 1750.00),
+(10, '12009', 'Shatabdi Express', 2, 9, '06:20:00', '12:45:00', 75, 920.00),
+(11, '12010', 'Mumbai Shatabdi Express', 9, 2, '15:10:00', '21:45:00', 75, 920.00),
+(12, '12051', 'Jan Shatabdi Express', 2, 11, '05:25:00', '14:10:00', 70, 780.00),
+(13, '12785', 'Kacheguda Express', 10, 5, '19:05:00', '06:25:00', 75, 550.00),
+(14, '12657', 'Chennai Mail Express', 5, 4, '22:40:00', '04:30:00', 80, 450.00),
+(15, '12002', 'Bhopal Shatabdi Express', 1, 7, '06:00:00', '07:50:00', 90, 370.00)
 ON DUPLICATE KEY UPDATE
     `train_name` = VALUES(`train_name`);
 
